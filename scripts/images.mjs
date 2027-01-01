@@ -53,11 +53,11 @@ const jobs = [
   colour(1120).avif({ quality: 60 }).toFile(out('press-1120.avif')),
   colour(2240).avif({ quality: 50 }).toFile(out('press-2240.avif')),
   colour(1120).jpeg({ quality: 82, mozjpeg: true }).toFile(out('press-1120.jpg')),
-  oneBit(press, 558, { gamma: 1.25, gain: 1.1 }).then((i) => i.toFile(out('press-1bit.png'))),
-  oneBit(art('coffee-pot.jpg'), 558, { gamma: 0.7, gain: 1.35 }).then((i) => i.toFile(out('coffee-pot-1bit.png'))),
+  oneBit(press, 271, { gamma: 1.25, gain: 1.1 }).then((i) => i.toFile(out('press-1bit.png'))),
+  oneBit(art('coffee-pot.jpg'), 271, { gamma: 0.7, gain: 1.35 }).then((i) => i.toFile(out('coffee-pot-1bit.png'))),
 ];
 
-// --- Link preview and favicon, from the name as the typeface draws it at 11px. # is a lit pixel.
+// --- Link preview and favicon, from the name as the typeface draws it at 8px. # is a lit pixel.
 const grid = (await readFile(art('wordmark.txt'), 'utf8')).trim().split('\n');
 const onBlack = (rows, scale, width, height, file) => {
   const [w, h] = [rows[0].length, rows.length];
@@ -73,7 +73,7 @@ const onBlack = (rows, scale, width, height, file) => {
     );
 };
 jobs.push(onBlack(grid, 20, 1200, 630, 'og.png'));
-jobs.push(onBlack(grid.map((row) => row.slice(0, 5)), 16, 192, 192, 'favicon.png'));
+jobs.push(onBlack(grid.map((row) => row.slice(0, 7)), 16, 192, 192, 'favicon.png'));
 
 // --- Dissolve: the same dither pattern as a CSS mask, filling in over a few hard steps.
 const STEPS = 8;

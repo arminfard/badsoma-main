@@ -30,7 +30,7 @@ export function Watch() {
         setPlaying(true);
       }}
     >
-      <img className="bitmap" src={still} alt="" width={558} height={314} loading="lazy" />
+      <img className="bitmap" src={still} alt="" width={271} height={152} loading="lazy" />
       <span className="button">
         <Icon name="play" />
       </span>

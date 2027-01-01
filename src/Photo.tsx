@@ -27,7 +27,7 @@ export function Photo() {
   return (
     <>
       <div ref={ref} className="photo">
-        <img className="bitmap" src={bitmap} alt="" width={558} height={371} loading="lazy" />
+        <img className="bitmap" src={bitmap} alt="" width={271} height={180} loading="lazy" />
         <picture hidden={!colour}>
           <source type="image/avif" srcSet={`${avif1120} 1120w, ${avif2240} 2240w`} sizes="(min-width: 1200px) 1116px, 100vw" />
           <img
