@@ -18,7 +18,7 @@ export function Photo() {
         setColour(true);
         observer.disconnect();
       },
-      { threshold: 0.6 },
+      { threshold: 0.5 },
     );
     observer.observe(ref.current!);
     return () => observer.disconnect();
@@ -27,14 +27,14 @@ export function Photo() {
   return (
     <>
       <div ref={ref} className="photo">
-        <img className="bitmap" src={bitmap} alt="" width={560} height={315} loading="lazy" />
+        <img className="bitmap" src={bitmap} alt="" width={558} height={371} loading="lazy" />
         <picture hidden={!colour}>
           <source type="image/avif" srcSet={`${avif1120} 1120w, ${avif2240} 2240w`} sizes="(min-width: 1200px) 1116px, 100vw" />
           <img
             src={jpg1120}
-            alt="badsoma in front of a black curtain, all in black and wearing sunglasses. The one seated at the front holds a few sheets of paper."
+            alt="The four members of badsoma from behind at night, climbing and hanging off a chain-link fence. The one on the right holds up a white rabbit mask."
             width={1120}
-            height={630}
+            height={744}
             loading="lazy"
           />
         </picture>

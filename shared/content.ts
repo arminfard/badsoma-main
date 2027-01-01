@@ -14,7 +14,7 @@ export type Show = {
 export const shows: Show[] = [
   {
     id: 'the-smell-2026-11',
-    date: '2026-11-26',
+    date: '2026-11-28',
     venue: 'The Smell',
     city: 'Downtown Los Angeles',
   },

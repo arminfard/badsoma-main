@@ -46,14 +46,14 @@ async function oneBit(input, width, { gamma = 1, gain = 1 }) {
   return png(bits, width, height, 1);
 }
 
-// --- Press photo. The original has solid black bars above and below; trim them.
-const press = await sharp(art('press.png')).extract({ left: 0, top: 157, width: 2360, height: 1327 }).png().toBuffer();
+// --- Press photo.
+const press = art('press.jpg');
 const colour = (width) => sharp(press).resize({ width });
 const jobs = [
   colour(1120).avif({ quality: 60 }).toFile(out('press-1120.avif')),
   colour(2240).avif({ quality: 50 }).toFile(out('press-2240.avif')),
   colour(1120).jpeg({ quality: 82, mozjpeg: true }).toFile(out('press-1120.jpg')),
-  oneBit(press, 560, { gamma: 0.62, gain: 1.25 }).then((i) => i.toFile(out('press-1bit.png'))),
+  oneBit(press, 558, { gamma: 1.25, gain: 1.1 }).then((i) => i.toFile(out('press-1bit.png'))),
   oneBit(art('coffee-pot.jpg'), 558, { gamma: 0.7, gain: 1.35 }).then((i) => i.toFile(out('coffee-pot-1bit.png'))),
 ];
 
