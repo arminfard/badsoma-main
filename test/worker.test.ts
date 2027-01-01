@@ -1,6 +1,5 @@
 import { SELF } from 'cloudflare:test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { shows } from '../shared/content';
 
 // Each test posts from its own address so the rate limit never carries over.
 let visitor = 0;
@@ -80,21 +79,6 @@ describe('newsletter', () => {
   });
 });
 
-describe('I was there', () => {
-  const id = shows[0]!.id;
-
-  it('counts presses and reports them', async () => {
-    const before = (await (await SELF.fetch('https://badsoma.com/api/attendance')).json()) as Record<string, number>;
-    await post(`/api/attendance/${id}`);
-    const response = await post(`/api/attendance/${id}`);
-    expect(await response.json()).toEqual({ count: (before[id] ?? 0) + 2 });
-  });
-
-  it('ignores shows that are not listed', async () => {
-    expect((await post('/api/attendance/made-up')).status).toBe(404);
-  });
-});
-
 describe('addresses', () => {
   const visit = (url: string) => SELF.fetch(url, { redirect: 'manual', headers: { Accept: 'text/html' } });
 
@@ -106,7 +90,7 @@ describe('addresses', () => {
 
   it('keeps links to the old site working', async () => {
     expect((await visit('https://badsoma.com/shows')).headers.get('Location')).toBe('https://badsoma.com/#shows');
-    expect((await visit('https://badsoma.com/about/')).headers.get('Location')).toBe('https://badsoma.com/');
+    expect((await visit('https://badsoma.com/about/')).headers.get('Location')).toBe('https://badsoma.com/#bio');
   });
 
   it('answers unknown addresses with a 404 page', async () => {

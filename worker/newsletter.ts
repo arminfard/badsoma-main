@@ -7,12 +7,12 @@ type Result = { status: number; message: string };
 // find out who is on the list.
 const SENT: Result = {
   status: 200,
-  message: "Check your inbox and confirm. If you're already on the list, you're set.",
+  message: 'New here? Check your inbox to confirm.',
 };
-const INVALID: Result = { status: 400, message: "That address didn't work. Check it and try again." };
+const INVALID: Result = { status: 400, message: 'Check that address.' };
 const DOWN: Result = {
   status: 503,
-  message: "Sign-up isn't working right now. Email info@badsoma.com and we'll add you.",
+  message: 'Sign-up is down. Email info@badsoma.com.',
 };
 
 export async function subscribe(form: FormData, config: Config): Promise<Result> {

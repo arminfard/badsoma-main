@@ -1,12 +1,7 @@
-import { isPast, shows, today } from '../shared/content';
-import { Attendance } from './attendance';
 import { subscribe } from './newsletter';
-
-export { Attendance };
 
 export interface Env {
   ASSETS: Fetcher;
-  ATTENDANCE: DurableObjectNamespace<Attendance>;
   LIMITER: RateLimit;
   MAILCHIMP_API_KEY?: string;
   MAILCHIMP_AUDIENCE_ID?: string;
@@ -15,7 +10,7 @@ export interface Env {
 // Pages that existed on the Squarespace site, so old links keep working.
 const MOVED: Record<string, string> = {
   '/home': '/',
-  '/about': '/',
+  '/about': '/#bio',
   '/shows': '/#shows',
   '/contact': '/#contact',
 };
@@ -65,35 +60,21 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function api(request: Request, env: Env, url: URL): Promise<Response> {
-  const attendance = env.ATTENDANCE.get(env.ATTENDANCE.idFromName('all'));
-
-  if (url.pathname === '/api/attendance' && request.method === 'GET') {
-    return Response.json(await attendance.counts(), { headers: { 'Cache-Control': 'no-store' } });
+  if (url.pathname !== '/api/newsletter' || request.method !== 'POST') {
+    return message(request, 404, 'Not found.');
   }
-
-  if (request.method !== 'POST') return message(request, 404, 'Not found.');
 
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return message(request, 403, 'Wrong origin.');
 
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const { success } = await env.LIMITER.limit({ key: `${url.pathname}:${ip}` });
-  if (!success) return message(request, 429, 'Too many tries. Wait a minute, then go again.');
+  const { success } = await env.LIMITER.limit({ key: ip });
+  if (!success) return message(request, 429, 'Too many tries. Wait a minute.');
 
-  if (url.pathname === '/api/newsletter') {
-    const form = await request.formData().catch(() => null);
-    if (!form) return message(request, 400, 'That request was malformed.');
-    const result = await subscribe(form, env);
-    return message(request, result.status, result.message);
-  }
-
-  const showId = url.pathname.match(/^\/api\/attendance\/([\w-]+)$/)?.[1];
-  const show = shows.find((s) => s.id === showId);
-  if (show && isPast(show, today())) {
-    return Response.json({ count: await attendance.add(show.id) });
-  }
-
-  return message(request, 404, 'Not found.');
+  const form = await request.formData().catch(() => null);
+  if (!form) return message(request, 400, 'That request was malformed.');
+  const result = await subscribe(form, env);
+  return message(request, result.status, result.message);
 }
 
 /** JSON for the page's own requests, a bare page for anyone who lands here in a browser. */

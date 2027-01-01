@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { video } from '../shared/content';
+import { Icon } from './Icon';
 import still from './assets/coffee-pot-1bit.png';
 
 /** A 1-bit still that becomes the YouTube player when pressed, so YouTube loads only if wanted. */
@@ -21,6 +22,7 @@ export function Watch() {
   return (
     <a
       className="video"
+      aria-label={`Play ${video.title}`}
       href={`https://www.youtube.com/watch?v=${video.id}`}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -29,7 +31,9 @@ export function Watch() {
       }}
     >
       <img className="bitmap" src={still} alt="" width={558} height={314} loading="lazy" />
-      <span className="button">Play {video.title}</span>
+      <span className="button">
+        <Icon name="play" />
+      </span>
     </a>
   );
 }

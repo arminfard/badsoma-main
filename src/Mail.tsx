@@ -15,17 +15,15 @@ export function Mail() {
       setState(response.ok ? 'sent' : 'failed');
       if (response.ok) form.reset();
     } catch {
-      setMessage("That didn't go through. Check your connection and try again.");
+      setMessage("No connection. Try again.");
       setState('failed');
     }
   }
 
   return (
     <form className="mail" action="/api/newsletter" method="post" onSubmit={submit}>
-      <p>One email a month from the band.</p>
-      <label htmlFor="email">Email address</label>
       <input
-        id="email"
+        aria-label="Email address"
         name="email"
         type="email"
         required
@@ -36,7 +34,7 @@ export function Mail() {
       />
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <button className="button" disabled={state === 'sending'}>
-        {state === 'sending' ? 'Signing up...' : 'Sign up'}
+        {state === 'sending' ? 'Sending' : 'Sign up'}
       </button>
       <p id="mail-status" role="status">
         {message}

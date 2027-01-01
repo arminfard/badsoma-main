@@ -57,61 +57,23 @@ const jobs = [
   oneBit(art('coffee-pot.jpg'), 558, { gamma: 0.7, gain: 1.35 }).then((i) => i.toFile(out('coffee-pot-1bit.png'))),
 ];
 
-// --- Wordmark, traced from the EP cover. In wordmark.txt: # letter, + shadow, . nothing.
-// A one-pixel black outline keeps the dither behind it from eating into the letters.
-const traced = (await readFile(art('wordmark.txt'), 'utf8')).trim().split('\n');
-const [W, H] = [traced[0].length + 2, traced.length + 2];
-const near = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => [dx, dy]));
-const grid = Array.from({ length: H }, (_, y) =>
-  Array.from({ length: W }, (_, x) => {
-    const at = (dx, dy) => traced[y - 1 + dy]?.[x - 1 + dx] ?? '.';
-    if (at(0, 0) !== '.') return at(0, 0);
-    return near.some(([dx, dy]) => at(dx, dy) === '#') ? '+' : '.';
-  }).join(''),
-);
-const INK = { '#': [255, 255, 255, 255], '+': [0, 0, 0, 255], '.': [0, 0, 0, 0] };
-const wordmark = Buffer.from(grid.flatMap((row) => [...row].flatMap((c) => INK[c])));
-jobs.push(png(wordmark, W, H, 4).toFile(out('wordmark.png')));
-
-// --- The field behind it: an ordered-dither gradient, 8 cells wide so it tiles sideways.
-const field = (width, height) =>
-  Buffer.from(
-    Array.from({ length: width * height }, (_, i) => {
-      const [x, y] = [i % width, Math.floor(i / width)];
-      const density = 0.34 * (1 - y / (height - 1)) ** 0.9;
-      return (BAYER8[y % 8][x % 8] + 0.5) / 64 < density ? 255 : 0;
-    }),
-  );
-jobs.push(png(field(8, 64), 8, 64, 1).toFile(out('field.png')));
-
-// --- Link preview: the same hero at 1200x630.
-const scale = 8;
-const upscale = (image, w, h) => image.resize(w * scale, h * scale, { kernel: 'nearest' }).png().toBuffer();
-jobs.push(
-  Promise.all([upscale(png(field(150, 79), 150, 79, 1), 150, 79), upscale(png(wordmark, W, H, 4), W, H)]).then(
-    ([back, front]) =>
-      sharp(back)
-        .composite([{ input: front, left: Math.round((1200 - W * scale) / 2), top: 120 }])
-        .extract({ left: 0, top: 0, width: 1200, height: 630 })
-        .png({ palette: true, colours: 4 })
-        .toFile(pub('og.png')),
-  ),
-);
-
-// --- Favicon: the wordmark's "b" on black.
-const b = { left: 0, top: 0, width: 17, height: H };
-jobs.push(
-  png(wordmark, W, H, 4)
+// --- Link preview and favicon, from the name as the typeface draws it at 11px. # is a lit pixel.
+const grid = (await readFile(art('wordmark.txt'), 'utf8')).trim().split('\n');
+const onBlack = (rows, scale, width, height, file) => {
+  const [w, h] = [rows[0].length, rows.length];
+  const pixels = Buffer.from(rows.flatMap((row) => [...row].map((c) => (c === '#' ? 255 : 0))));
+  return png(pixels, w, h, 1)
     .toBuffer()
-    .then((buffer) => sharp(buffer).extract(b).toBuffer())
-    .then((glyph) =>
-      sharp({ create: { width: 46, height: 46, channels: 3, background: '#000' } })
-        .composite([{ input: glyph, left: 14, top: Math.round((46 - H) / 2) }])
-        .png()
-        .toBuffer(),
-    )
-    .then((icon) => sharp(icon).resize(184, 184, { kernel: 'nearest' }).png({ palette: true }).toFile(pub('favicon.png'))),
-);
+    .then((image) => sharp(image).resize(w * scale, h * scale, { kernel: 'nearest' }).png().toBuffer())
+    .then((input) =>
+      sharp({ create: { width, height, channels: 3, background: '#000' } })
+        .composite([{ input }])
+        .png({ palette: true })
+        .toFile(pub(file)),
+    );
+};
+jobs.push(onBlack(grid, 20, 1200, 630, 'og.png'));
+jobs.push(onBlack(grid.map((row) => row.slice(0, 5)), 16, 192, 192, 'favicon.png'));
 
 // --- Dissolve: the same dither pattern as a CSS mask, filling in over a few hard steps.
 const STEPS = 8;
@@ -129,4 +91,4 @@ jobs.push(
 );
 
 await Promise.all(jobs);
-console.log(`wordmark ${W}x${H}`);
+console.log('images written');

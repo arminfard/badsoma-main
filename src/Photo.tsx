@@ -39,8 +39,9 @@ export function Photo() {
           />
         </picture>
       </div>
-      <button className="button toggle" onClick={() => setColour(!colour)}>
-        {colour ? 'View in 1-bit' : 'View in color'}
+      <button className="toggle" role="switch" aria-checked={colour} onClick={() => setColour(!colour)}>
+        Color
+        <span className="track" />
       </button>
     </>
   );

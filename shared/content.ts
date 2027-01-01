@@ -1,7 +1,7 @@
 // Everything the band is likely to edit lives in this file.
 
 export type Show = {
-  /** Permanent. "I was there" counts are stored under it, so never change or reuse one. */
+  /** Permanent. Browsers remember "I was there" under it, so never change or reuse one. */
   id: string;
   /** YYYY-MM-DD, local to the venue. */
   date: string;
@@ -16,14 +16,12 @@ export const shows: Show[] = [
     id: 'the-smell-2026-11',
     date: '2026-11-28',
     venue: 'The Smell',
-    city: 'Downtown Los Angeles',
+    city: 'Los Angeles',
   },
 ];
 
 export const ep = {
   title: 'badsoma',
-  released: 'November 14, 2025',
-  url: 'https://badsoma.bandcamp.com/album/badsoma',
   player:
     'https://bandcamp.com/EmbeddedPlayer/album=3429866438/size=large/bgcol=ffffff/linkcol=000000/transparent=true/',
 };
@@ -34,6 +32,9 @@ export const streaming = [
   { name: 'Apple Music', url: 'https://music.apple.com/us/artist/badsoma/1573197090' },
   { name: 'Spotify', url: 'https://open.spotify.com/artist/449mtrP6n550JPy5IA1Utw' },
 ];
+
+export const bio =
+  'badsoma is a collaborative indie rock band from Los Angeles. Their self-titled EP, supported by TigerBomb, debuted at #114 on the NACC Top 200.';
 
 export const contact = {
   email: 'info@badsoma.com',

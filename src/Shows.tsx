@@ -5,16 +5,8 @@ export function Shows() {
   // The HTML is rendered at build time, when a show may still have been upcoming. Start from
   // that same day so hydration matches, then catch up to the visitor's.
   const [on, setOn] = useState(__BUILD_DATE__);
-  const [counts, setCounts] = useState<Record<string, number>>({});
 
-  useEffect(() => {
-    setOn(today());
-    fetch('/api/attendance')
-      .then((response) => (response.ok ? response.json() : {}))
-      // A press that lands first already has the newer number.
-      .then((loaded) => setCounts((current) => ({ ...loaded, ...current })))
-      .catch(() => {});
-  }, []);
+  useEffect(() => setOn(today()), []);
 
   return (
     <ul className="shows">
@@ -27,11 +19,7 @@ export function Shows() {
             {show.city}
           </p>
           {isPast(show, on) ? (
-            <IWasThere
-              show={show}
-              count={counts[show.id] ?? 0}
-              onCount={(count) => setCounts((current) => ({ ...current, [show.id]: count }))}
-            />
+            <IWasThere show={show} />
           ) : (
             show.tickets && (
               <a className="button" href={show.tickets}>
@@ -45,46 +33,24 @@ export function Shows() {
   );
 }
 
-type Props = { show: Show; count: number; onCount: (count: number) => void };
-
-function IWasThere({ show, count, onCount }: Props) {
+/** A toggle that only this visitor's browser remembers. */
+function IWasThere({ show }: { show: Show }) {
   const key = `there:${show.id}`;
-  const [state, setState] = useState<'idle' | 'sending' | 'there' | 'failed'>('idle');
+  const [there, setThere] = useState(false);
 
-  useEffect(() => {
-    if (read(key)) setState('there');
-  }, [key]);
+  useEffect(() => setThere(read(key)), [key]);
 
-  async function press() {
-    setState('sending');
-    try {
-      const response = await fetch(`/api/attendance/${show.id}`, { method: 'POST' });
-      if (!response.ok) throw new Error(String(response.status));
-      onCount((await response.json()).count);
-      write(key);
-      setState('there');
-    } catch {
-      setState('failed');
-    }
-  }
-
-  const there = state === 'there';
   return (
-    <div className="there">
-      <button
-        className="button"
-        aria-pressed={there}
-        disabled={state === 'sending'}
-        onClick={() => !there && press()}
-      >
-        {there ? 'You were there' : 'I was there'}
-      </button>
-      <p role="status">
-        {state === 'failed'
-          ? "That didn't save. Try again."
-          : count > 0 && `${count} ${count === 1 ? 'person' : 'people'} so far`}
-      </p>
-    </div>
+    <button
+      className="button"
+      aria-pressed={there}
+      onClick={() => {
+        setThere(!there);
+        write(key, !there);
+      }}
+    >
+      I was there
+    </button>
   );
 }
 
@@ -99,13 +65,14 @@ const formatDate = (date: string) =>
 // Storage throws when the visitor has blocked it. The button still works, it just forgets.
 function read(key: string) {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(key) !== null;
   } catch {
-    return null;
+    return false;
   }
 }
-function write(key: string) {
+function write(key: string, there: boolean) {
   try {
-    localStorage.setItem(key, '1');
+    if (there) localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
   } catch {}
 }

@@ -1,16 +1,16 @@
 # badsoma.com
 
 The band's one-page site. React and TypeScript, rendered to static HTML at build time and served by a
-small Cloudflare Worker that also handles newsletter sign-ups and "I was there" counts.
+small Cloudflare Worker that also handles newsletter sign-ups.
 
 ## Everyday changes
 
-**Shows, links, the EP, the video:** edit `shared/content.ts`. A show turns from "Tickets" to
-"I was there" by itself the day after it happens. Never change or reuse a show's `id`; its count is
-stored under it.
+**Shows, links, the bio, the EP, the video:** edit `shared/content.ts`. A show turns from "Tickets" to
+"I was there" by itself the day after it happens. Never change or reuse a show's `id`;
+visitors' browsers remember the button under it.
 
-**Images:** replace the originals in `art/`, run `npm run images`, and commit what changes. The wordmark
-is plain text in `art/wordmark.txt`, traced from the EP cover.
+**Images:** replace the originals in `art/`, run `npm run images`, and commit what changes. The name
+in the link preview and favicon is a text bitmap in `art/wordmark.txt`. Section icons are in `src/Icon.tsx`.
 
 **Publishing:** merge to `main`. GitHub Actions runs the type check, tests, and build, then deploys. Pull
 requests get the same checks without the deploy.
