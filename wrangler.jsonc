@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "badsoma",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The page and the API go through the Worker. Everything else is served as a plain file.
+    "run_worker_first": ["/", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ATTENDANCE", "class_name": "Attendance" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Attendance"] }],
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true },
+  "workers_dev": true
+  // badsoma.com is deliberately not here yet. Adding "routes" takes the domain over from
+  // Squarespace on the next deploy, without asking. See "Switching the domain" in README.md.
+}
